@@ -5,12 +5,10 @@ import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/config/supabase_config.dart';
+import '../../core/utils/auth_redirect.dart';
 import '../../core/utils/password_policy.dart';
 
 class AuthRepository {
-  /// Deep link đã khai báo trong AndroidManifest.xml (`io.supabase.pixket`).
-  static const String recoveryRedirect = 'io.supabase.pixket://login-callback/';
-
   SupabaseClient? get _client => SupabaseConfig.client;
 
   User? get currentUser => _client?.auth.currentUser;
@@ -77,7 +75,7 @@ class AuthRepository {
     try {
       return await client.auth.signInWithOAuth(
         OAuthProvider.google,
-        redirectTo: kIsWeb ? null : 'io.supabase.pixket://login-callback/',
+        redirectTo: authRedirectUrl(isWeb: kIsWeb, baseUri: Uri.base),
       );
     } catch (e) {
       debugPrint('Google Sign-in error: $e');
@@ -128,7 +126,7 @@ class AuthRepository {
 
   Future<void> resetPassword(
     String email, {
-    String redirectTo = recoveryRedirect,
+    String? redirectTo,
   }) async {
     final client = _client;
     if (client == null) {
@@ -138,7 +136,8 @@ class AuthRepository {
     }
     await client.auth.resetPasswordForEmail(
       email.trim(),
-      redirectTo: redirectTo,
+      redirectTo:
+          redirectTo ?? authRedirectUrl(isWeb: kIsWeb, baseUri: Uri.base),
     );
   }
 
