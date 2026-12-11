@@ -47,11 +47,18 @@ final appSettingsProvider =
 
 class EffectSettings {
   final bool chartSpendRamp;
+  final bool autoFlipCapture;
 
-  const EffectSettings({this.chartSpendRamp = true});
+  const EffectSettings({
+    this.chartSpendRamp = true,
+    this.autoFlipCapture = false,
+  });
 
-  EffectSettings copyWith({bool? chartSpendRamp}) =>
-      EffectSettings(chartSpendRamp: chartSpendRamp ?? this.chartSpendRamp);
+  EffectSettings copyWith({bool? chartSpendRamp, bool? autoFlipCapture}) =>
+      EffectSettings(
+        chartSpendRamp: chartSpendRamp ?? this.chartSpendRamp,
+        autoFlipCapture: autoFlipCapture ?? this.autoFlipCapture,
+      );
 }
 
 class EffectSettingsNotifier extends StateNotifier<EffectSettings> {
@@ -68,7 +75,10 @@ class EffectSettingsNotifier extends StateNotifier<EffectSettings> {
   final Completer<void> _loadCompleter = Completer<void>();
   Future<void> get loadComplete => _loadCompleter.future;
 
-  static const _keys = (chartSpendRamp: 'chart_spend_ramp');
+  static const _keys = (
+    chartSpendRamp: 'chart_spend_ramp',
+    autoFlipCapture: 'auto_flip_capture',
+  );
 
   Future<EffectSettings> _load() async {
     // Không catch ở đây thì test widget nào pump màn đọc khoá này sẽ dính
@@ -79,6 +89,10 @@ class EffectSettingsNotifier extends StateNotifier<EffectSettings> {
         chartSpendRamp: await _repository.getBool(
           _keys.chartSpendRamp,
           fallback: true,
+        ),
+        autoFlipCapture: await _repository.getBool(
+          _keys.autoFlipCapture,
+          fallback: false,
         ),
       );
     } catch (error) {
@@ -94,8 +108,11 @@ class EffectSettingsNotifier extends StateNotifier<EffectSettings> {
       // Vẫn đổi state: khoá là cosmetic, UI phải phản hồi dù ghi DB hỏng.
       debugPrint('Không lưu được khoá $key: $error');
     }
-    if (key != _keys.chartSpendRamp) return;
-    state = state.copyWith(chartSpendRamp: value);
+    if (key == _keys.chartSpendRamp) {
+      state = state.copyWith(chartSpendRamp: value);
+    } else if (key == _keys.autoFlipCapture) {
+      state = state.copyWith(autoFlipCapture: value);
+    }
   }
 }
 

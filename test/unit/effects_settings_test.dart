@@ -44,6 +44,21 @@ void main() {
     );
   });
 
+  test('khoá auto_flip_capture mặc định tắt, đọc/ghi đúng qua repository', () async {
+    final repo = MemorySettingsRepository();
+    final notifier = EffectSettingsNotifier(repository: repo);
+    await notifier.loadComplete;
+    expect(notifier.state.autoFlipCapture, isFalse);
+
+    await notifier.set('auto_flip_capture', true);
+    expect(notifier.state.autoFlipCapture, isTrue);
+    expect(repo.store['auto_flip_capture'], 'true');
+
+    final again = EffectSettingsNotifier(repository: repo);
+    await again.loadComplete;
+    expect(again.state.autoFlipCapture, isTrue, reason: 'phải bền qua phiên');
+  });
+
   test('khoá lạ không đổi state', () async {
     final notifier = EffectSettingsNotifier(
       repository: MemorySettingsRepository(),

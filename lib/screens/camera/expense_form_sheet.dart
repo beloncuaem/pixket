@@ -12,6 +12,7 @@ import '../../core/utils/icon_helper.dart';
 import '../../core/utils/square_image.dart';
 import '../../core/utils/storage_paths.dart';
 import '../../data/models/expense.dart';
+import '../../providers/app_settings_provider.dart';
 import '../../providers/category_provider.dart';
 import '../../providers/expense_provider.dart';
 import '../../providers/priority_provider.dart';
@@ -180,6 +181,15 @@ class _ExpenseFormSheetState extends ConsumerState<ExpenseFormSheet> {
       await localDraftStore.delete(current);
       if (!mounted) return;
       setState(() => _flippedDraftPath = newDraft);
+      // Ghi nhớ lựa chọn: lần chụp sau tự lật như vậy. Trên web không thể biết
+      // ảnh đến từ camera trước hay sau nên nước đi gần nhất của người dùng là
+      // tín hiệu duy nhất.
+      await ref
+          .read(effectsProvider.notifier)
+          .set(
+            'auto_flip_capture',
+            !ref.read(effectsProvider).autoFlipCapture,
+          );
     } finally {
       if (mounted) setState(() => _isFlipping = false);
     }

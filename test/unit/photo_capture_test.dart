@@ -20,6 +20,7 @@ import 'package:pixket/providers/expense_provider.dart';
 import 'package:pixket/providers/priority_provider.dart';
 import 'package:pixket/screens/camera/camera_screen.dart';
 import 'package:pixket/widgets/pixel/app_icon.dart';
+import 'package:pixket/widgets/pixel/nyan_cat.dart';
 
 /// Bắt chước nhánh web: không ống ngắm sống, mọi ảnh đều qua thư viện.
 class _NoViewfinderCapture extends PhotoCapture {
@@ -315,7 +316,9 @@ void main() {
       // Không được còn lại indicator "Đang mở camera…" — treo ở đó là lỗi Lượt 1
       // đo được trên trình duyệt khi browser chưa quyết quyền.
       expect(find.text('Đang mở camera…'), findsNothing);
-      expect(find.text('CHẠM + ĐỂ MỞ CAMERA'), findsOneWidget);
+      // Bản web giờ là "camera trước tiên": khung trang trí là hiệu ứng nyan,
+      // không phải card thư viện.
+      expect(find.byType(NyanCat), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       // Nút chụp trên web mở đường chọn ảnh chứ không bị vô hiệu hóa.
@@ -323,9 +326,9 @@ void main() {
       await tester.pump();
       expect(capture.captureCalls, 1);
 
-      // Không có camera thứ hai thì slot thứ ba của HUD nghỉ lại thành chỗ
-      // trống: một lối vào thư viện duy nhất, đừng cho hai nút cùng việc.
-      expect(find.byType(PixelIconButton), findsOneWidget);
+      // Không có ống ngắm sống thì không có nút dải phim riêng: nút + đã mở
+      // menu camera/thư viện của hệ điều hành, hai lối cùng một việc là thừa.
+      expect(find.byType(PixelIconButton), findsNothing);
     },
   );
 

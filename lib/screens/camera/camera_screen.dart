@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,12 +11,14 @@ import '../../core/utils/date_formatter.dart';
 import '../../core/utils/square_image.dart';
 import '../../data/models/category.dart';
 import '../../data/models/expense.dart';
+import '../../providers/app_settings_provider.dart';
 import '../../providers/category_provider.dart';
 import '../../providers/expense_provider.dart';
 import '../../providers/priority_provider.dart';
 import '../../widgets/hamburger_button.dart';
 import '../../widgets/pixel/app_icon.dart';
 import '../../widgets/pixel/feed_hud.dart';
+import '../../widgets/pixel/nyan_cat.dart';
 import '../../widgets/pixel/pixel_button.dart';
 import '../../widgets/pixel/pixel_loading.dart';
 import '../../widgets/pixel/pixel_panel.dart';
@@ -91,9 +94,13 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
     try {
       final bytes = await photoCapture.capture();
       if (bytes == null || !mounted) return;
+      // Camera trước trên mobile tự lật; chỉ trên web mới cần lựa chọn đã
+      // ghi nhớ (không thể biết camera trước/sau từ input capture).
+      final autoFlip =
+          kIsWeb && ref.read(effectsProvider).autoFlipCapture;
       final squared = await squareBytes(
         bytes,
-        mirrorHorizontally: photoCapture.isFrontCamera,
+        mirrorHorizontally: photoCapture.isFrontCamera || autoFlip,
       );
       final draft = await localDraftStore.save(
         squared ?? bytes,
@@ -406,14 +413,20 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    PixelIconButton(
-                      icon: 'filmStrip',
-                      tooltip: 'Chọn ảnh từ thư viện',
-                      onPressed: _pickFromGallery,
-                      background: palette.feedPanel,
-                      borderColor: palette.feedInk,
-                      iconColor: palette.feedInk,
-                    ),
+                    // Có ống ngắm sống thì thư viện là hành động riêng; trên
+                    // web, nút + đã mở menu chọn camera/thư viện của hệ điều
+                    // hành nên nút dải phim là thừa.
+                    if (pane == PhotoCapturePane.liveViewfinder)
+                      PixelIconButton(
+                        icon: 'filmStrip',
+                        tooltip: 'Chọn ảnh từ thư viện',
+                        onPressed: _pickFromGallery,
+                        background: palette.feedPanel,
+                        borderColor: palette.feedInk,
+                        iconColor: palette.feedInk,
+                      )
+                    else
+                      const SizedBox(width: 48),
                     _ShutterButton(onPressed: _takePicture, enabled: canShoot),
                     // Không có camera thứ hai thì slot thứ ba nghỉ chứ không
                     // biến thành lối thứ hai mở cùng một thư viện (web đã có
@@ -482,50 +495,7 @@ class _CameraFeedPage extends StatelessWidget {
               ),
             ),
           if (pane == PhotoCapturePane.galleryPrompt)
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Bản web chưa có ống ngắm sống: nút + mở camera hệ thống
-                    // (<input capture>) nên màn hình vẫn là "camera trước
-                    // tiên" thay vì card thư viện như trước.
-                    Container(
-                      width: 220,
-                      height: 220,
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: palette.feedInk.withValues(alpha: 0.5),
-                          width: 3,
-                        ),
-                      ),
-                      child: Center(
-                        child: AppIcon(
-                          name: 'camera',
-                          size: 64,
-                          color: palette.feedMuted,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'CHẠM + ĐỂ MỞ CAMERA',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.titleMedium
-                          ?.copyWith(color: palette.feedInk),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Hoặc chọn ảnh có sẵn trong thư viện.',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: palette.feedMuted),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            const Center(child: NyanCat()),
           if (!hasPhotos && pane == PhotoCapturePane.liveViewfinder)
             const Align(
               alignment: Alignment(0, -0.08),
