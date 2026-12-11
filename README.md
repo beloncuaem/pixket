@@ -378,20 +378,6 @@ th thủ công trên máy thật sau đợt redesign Pixel:
 
 ---
 
-## 🔧 Khắc phục sự cố Google OAuth
-
-Lỗi phổ biến khi cài APK:
-
-```json
-{"code":400,"error_code":"validation_failed","msg":"Unsupported provider: provider is not enabled"}
-```
-
-Nguyên nhân: **Google provider chưa được bật trong Supabase Dashboard**, không phải lỗi APK.
-Chi tiết bằng chứng và các bước sửa:
-[docs/google-oauth-troubleshooting.md](docs/google-oauth-troubleshooting.md).
-
----
-
 ## ✅ Việc người dùng cần tự làm
 
 1. Chạy lại `supabase_setup.sql` (bucket private + unique index `budgets`).
