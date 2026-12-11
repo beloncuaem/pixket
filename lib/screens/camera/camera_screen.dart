@@ -413,20 +413,14 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    // Có ống ngắm sống thì thư viện là hành động riêng; trên
-                    // web, nút + đã mở menu chọn camera/thư viện của hệ điều
-                    // hành nên nút dải phim là thừa.
-                    if (pane == PhotoCapturePane.liveViewfinder)
-                      PixelIconButton(
-                        icon: 'filmStrip',
-                        tooltip: 'Chọn ảnh từ thư viện',
-                        onPressed: _pickFromGallery,
-                        background: palette.feedPanel,
-                        borderColor: palette.feedInk,
-                        iconColor: palette.feedInk,
-                      )
-                    else
-                      const SizedBox(width: 48),
+                    PixelIconButton(
+                      icon: 'filmStrip',
+                      tooltip: 'Chọn ảnh từ thư viện',
+                      onPressed: _pickFromGallery,
+                      background: palette.feedPanel,
+                      borderColor: palette.feedInk,
+                      iconColor: palette.feedInk,
+                    ),
                     _ShutterButton(onPressed: _takePicture, enabled: canShoot),
                     // Không có camera thứ hai thì slot thứ ba nghỉ chứ không
                     // biến thành lối thứ hai mở cùng một thư viện (web đã có

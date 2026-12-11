@@ -326,9 +326,8 @@ void main() {
       await tester.pump();
       expect(capture.captureCalls, 1);
 
-      // Không có ống ngắm sống thì không có nút dải phim riêng: nút + đã mở
-      // menu camera/thư viện của hệ điều hành, hai lối cùng một việc là thừa.
-      expect(find.byType(PixelIconButton), findsNothing);
+      // Luôn có lối vào thư viện riêng bên cạnh nút chụp (2 nút như cũ).
+      expect(find.byType(PixelIconButton), findsOneWidget);
     },
   );
 
