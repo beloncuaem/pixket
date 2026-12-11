@@ -23,9 +23,11 @@
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <!-- black-translucent: nội dung tràn dưới status bar; app tự bù safe area
-       (lib/core/platform/web_safe_area_web.dart) thay vì để iOS chừa dải trống. -->
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <!-- black: Apple deprecates black-translucent, và ở black-translucent iOS
+       khóa vùng safe-area phía dưới (không vẽ được vào dải dưới màn hình) cùng
+       với bug viewport của WebKit. black cho nội dung chạm tới mép dưới; app tự
+       bù safe area qua lib/core/platform/web_safe_area_web.dart. -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Pixket">
   <link rel="apple-touch-icon" href="icons/Icon-180.png">
 
@@ -35,8 +37,12 @@
   <title>Pixket</title>
   <link rel="manifest" href="manifest.json">
 
+  <meta name="theme-color" content="#06121F">
+
   <style>
-    html, body { margin: 0; padding: 0; background: #FFF6E3; }
+    /* Nền trang = nền feed tối của app: dải nào iOS còn chừa lại (rubber-band,
+       mép màn hình) thì hòa vào app thay vì lộ màu trắng. */
+    html, body { margin: 0; padding: 0; background: #06121F; }
   </style>
 
   <script>
