@@ -326,8 +326,8 @@ void main() {
       await tester.pump();
       expect(capture.captureCalls, 1);
 
-      // Luôn có lối vào thư viện riêng bên cạnh nút chụp (2 nút như cũ).
-      expect(find.byType(PixelIconButton), findsOneWidget);
+      // Hai nút icon: Bạn bè ở thanh trên và thư viện ở cụm điều khiển camera.
+      expect(find.byType(PixelIconButton), findsNWidgets(2));
     },
   );
 

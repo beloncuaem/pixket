@@ -24,6 +24,7 @@ import '../../widgets/pixel/pixel_loading.dart';
 import '../../widgets/pixel/pixel_panel.dart';
 import '../../widgets/pixel/pixel_ship_flight.dart';
 import '../../widgets/pixel/pixel_star_field.dart';
+import '../friends/friends_feed_screen.dart';
 import 'expense_form_sheet.dart';
 import 'feed_grid_screen.dart';
 import 'feed_helpers.dart';
@@ -200,6 +201,12 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
     );
   }
 
+  void _openFriends() {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const FriendsFeedScreen()),
+    );
+  }
+
   Future<void> _openPhotoGrid() async {
     final photos = buildFeedPhotos(ref.read(expenseProvider).expenses);
     if (photos.isEmpty) return;
@@ -350,6 +357,15 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                     ],
                   ),
                 ),
+                PixelIconButton(
+                  icon: 'user',
+                  tooltip: 'Bạn bè',
+                  onPressed: _openFriends,
+                  background: palette.feedPanel,
+                  borderColor: palette.feedInk,
+                  iconColor: palette.feedInk,
+                ),
+                const SizedBox(width: 8),
                 if (photos.isNotEmpty)
                   PixelIconButton(
                     icon: 'grid',

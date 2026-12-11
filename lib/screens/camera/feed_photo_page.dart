@@ -15,6 +15,7 @@ import '../../data/models/expense.dart';
 import '../../data/models/priority_level.dart';
 import '../../widgets/pixel/app_icon.dart';
 import '../../widgets/pixel/feed_hud.dart';
+import '../../widgets/pixel/friend_identity.dart';
 import '../../widgets/pixel/pixel_badge.dart';
 import '../../widgets/pixel/pixel_receipt_image.dart';
 import '../../widgets/pixel/pixel_star_field.dart';
@@ -97,12 +98,29 @@ class FeedPhotoPage extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
                     child: AspectRatio(
                       aspectRatio: 1,
-                      child: PixelReceiptImage.fromExpense(
-                        expense,
-                        fit: fit,
-                        radius: 4,
-                        semanticLabel:
-                            'Ảnh khoản chi ${expense.caption.isEmpty ? expense.amount.toInt() : expense.caption}',
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: PixelReceiptImage.fromExpense(
+                              expense,
+                              fit: fit,
+                              radius: 4,
+                              semanticLabel:
+                                  'Ảnh khoản chi ${expense.caption.isEmpty ? expense.amount.toInt() : expense.caption}',
+                            ),
+                          ),
+                          // Tag mint "BẠN": ảnh của mình không bao giờ mang màu
+                          // của bạn bè, và ngược lại.
+                          Positioned(
+                            top: 8,
+                            left: 8,
+                            child: OwnerTag(
+                              name: 'Bạn',
+                              accent: palette.mint,
+                              isSelf: true,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),

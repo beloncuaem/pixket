@@ -14,7 +14,8 @@ class FriendProfile {
   String get displayName {
     final n = nickname?.trim();
     if (n != null && n.isNotEmpty) return n;
-    return 'Bạn';
+    // Không phải 'Bạn': trong feed bạn bè nhãn đó sẽ bị hiểu là chính mình.
+    return 'Người bạn';
   }
 }
 
