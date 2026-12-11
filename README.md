@@ -5,7 +5,7 @@
 <h1 align="center">Pixket — Pixel Expense Journal</h1>
 
 <p align="center">
-  <b>Nhật ký chi tiêu bằng ảnh kiểu Locket, giao diện Pixel tự vẽ, lưu trực tiếp trên Supabase (Auth, PostgreSQL RLS, Storage private) và bắt buộc đăng nhập.</b>
+  <b>Nhật ký chi tiêu bằng ảnh kiểu Locket, giao diện Pixel tự vẽ, lưu trực tiếp trên Supabase (Auth, PostgreSQL RLS, Storage private) và bắt buộc đăng nhập. Có bản web/PWA dùng ngay, không cần cài đặt.</b>
 </p>
 
 <p align="center">
@@ -14,8 +14,12 @@
   <img src="https://img.shields.io/badge/Supabase-Cloud%20Database-3ECF8E?logo=supabase&logoColor=white" alt="Supabase" />
   <img src="https://img.shields.io/badge/State-Riverpod%202.6-blue" alt="Riverpod" />
   <img src="https://img.shields.io/badge/Database-PostgreSQL-4169E1" alt="PostgreSQL" />
-  <img src="https://img.shields.io/badge/Tests-374%20Passed%20(100%25)-success" alt="Tests" />
+  <img src="https://img.shields.io/badge/Tests-451%20Passed-success" alt="Tests" />
   <img src="https://img.shields.io/badge/License-MIT-green" alt="License" />
+</p>
+
+<p align="center">
+  <a href="https://beloncuaem.github.io/pixket/"><b>🌐 Dùng bản web: beloncuaem.github.io/pixket</b></a>
 </p>
 
 ---
@@ -163,17 +167,17 @@ không phải ảnh chụp từ thiết bị, và toàn bộ số liệu là d�
 
 | Tầng | Công nghệ / Thư viện | Mục đích |
 | :--- | :--- | :--- |
-| **Framework** | Flutter 3.47+ (Dart 3.13+) | Ứng dụng Android |
+| **Framework** | Flutter 3.47+ (Dart 3.13+) | Android + Web/PWA (GitHub Pages) |
 | **State Management** | `flutter_riverpod` ^2.6.1 | StateNotifier, quản lý trạng thái |
 | **Cloud Database** | `supabase_flutter` ^2.8.3 | Auth, PostgreSQL RLS, Storage private + signed URL |
-| **Cài đặt cục bộ** | `sqflite` ^2.4.2 | Chỉ lưu onboarding và mức độ cần thiết |
+| **Cài đặt cục bộ** | `shared_preferences` ^2.5.6 | Onboarding, theme, tuỳ chọn biểu đồ; `sqflite` chỉ còn để migrate DB cũ |
 | **Giao diện** | `AppPalette` (ThemeExtension), font bundle VT323 + Be Vietnam Pro | Pixel sáng/tối, không dùng `google_fonts` |
 | **Icon** | `pixel_glyph_data.dart` + `CustomPainter` | 63 glyph 16×16 tự vẽ, không dùng `Icons.*` |
 | **Biểu đồ** | Widget pixel tự vẽ (`PixelPieChart`, `PixelShareRow`, `PixelBarChart`) | Không dùng `fl_chart` |
 | **Camera & Ảnh** | `camera`, `image_picker`, `cached_network_image` | Chụp, chọn, cache ảnh cloud |
 | **Xử lý ảnh** | `image` ^4.12.0, `gal` ^2.3.3 | Cắt ô vuông 1:1 + nén JPEG 1200px, lưu ảnh vào thư viện máy |
 | **Môi trường** | `flutter_dotenv` ^5.2.1 | Đọc `.env` |
-| **Kiểm thử** | `flutter_test` | 374 Unit & Widget tests |
+| **Kiểm thử** | `flutter_test` | 451 Unit & Widget tests (10 skip khi không bật cờ sinh icon/ảnh demo) |
 
 ---
 
@@ -181,7 +185,7 @@ không phải ảnh chụp từ thiết bị, và toàn bộ số liệu là d�
 
 ```text
 pixket/
-├── .github/workflows/         # supabase-keepalive.yml + build-apk.yml
+├── .github/workflows/         # keep-alive, build APK, build web, deploy GitHub Pages
 ├── android/                   # Manifest, quyền, OAuth deep link, icon pixel
 ├── assets/fonts/              # VT323 + Be Vietnam Pro bundle offline (OFL)
 ├── docs/                      # Cấu trúc, yêu cầu, OAuth, keep-alive, brand
@@ -210,7 +214,8 @@ pixket/
 │   └── widgets/
 │       ├── app_drawer.dart    # Drawer 3 gạch: chọn khu vực + tiện ích
 │       └── pixel/             # 27 widget pixel (button, chip, panel, chart, star field, iris, star flash, ...)
-├── test/                      # 374 Unit & Widget tests
+├── test/                      # 451 Unit & Widget tests
+├── web/                       # index.html + manifest PWA
 ├── supabase_setup.sql         # Bảng + RLS + Storage
 ├── .env.example               # Mẫu biến môi trường
 └── pubspec.yaml
@@ -220,21 +225,31 @@ Chi tiết xem tại [docs/project-structure.md](docs/project-structure.md).
 
 ---
 
-## ⚡ Hướng dẫn Cài đặt & Khởi chạy
+## ⚡ Dùng bản web & Khởi chạy
 
-### 1. Yêu cầu môi trường
+### 1. Dùng bản web (không cần cài đặt)
+Mở **[beloncuaem.github.io/pixket](https://beloncuaem.github.io/pixket/)** bằng trình duyệt.
+Bản web/PWA có đầy đủ tính năng như bản Android, trừ những gì trình duyệt không làm được:
+không có ống ngắm camera live (dùng camera hệ thống) và thông báo ngân sách chỉ hiện khi
+app đang mở.
+
+- **Android/desktop (Chrome/Edge)**: menu trình duyệt → **Cài đặt ứng dụng** để chạy như app.
+- **iOS**: mở bằng **Safari** → Chia sẻ → **Thêm vào Màn hình chính**.
+- Cần mạng: dữ liệu nằm trên Supabase, không có chế độ ngoại tuyến.
+
+### 2. Yêu cầu môi trường (khi tự build/chạy)
 - Flutter SDK 3.47+.
-- Android Studio / VS Code + Android SDK + JDK 17 (để build APK tại máy).
+- Chrome/Edge để chạy bản web; Android Studio / VS Code + Android SDK + JDK 17 chỉ cần khi build APK tại máy.
 - Tài khoản Supabase.
 
-### 2. Tải mã nguồn
+### 3. Tải mã nguồn
 ```bash
 git clone https://github.com/beloncuaem/pixket.git
 cd pixket
 flutter pub get
 ```
 
-### 3. Cấu hình Supabase
+### 4. Cấu hình Supabase
 1. Tạo project tại [supabase.com](https://supabase.com).
 2. Mở **SQL Editor**, chạy toàn bộ [supabase_setup.sql](supabase_setup.sql).
 3. Tạo `.env` từ mẫu (**file này là asset bắt buộc trong `pubspec.yaml`, thiếu là không build được**):
@@ -249,10 +264,14 @@ flutter pub get
 4. Trong **Authentication → Providers**, bật **Email**.
 5. Muốn dùng Google: bật **Google** và cấu hình OAuth Client ID/Secret.
    Làm theo [docs/google-oauth-troubleshooting.md](docs/google-oauth-troubleshooting.md).
-6. Trong **Authentication → URL Configuration**, thêm redirect:
+6. Trong **Authentication → URL Configuration**, đặt **Site URL** là
+   `https://beloncuaem.github.io/pixket/` và thêm redirect:
    ```text
+   https://beloncuaem.github.io/pixket/**
    io.supabase.pixket://login-callback/
    ```
+   (Khi dev web, thêm `http://localhost:*`.) Thiếu các URL này thì Google OAuth trên web
+   sẽ quay về sai chỗ hoặc báo redirect không hợp lệ.
 
 > Không commit `.env` (đã nằm trong `.gitignore`). Chỉ anon/publishable key được nhúng
 > vào app; tuyệt đối không dùng `service_role` key trong client hay trong workflow.
@@ -261,17 +280,20 @@ Bucket `expense-receipts` là **private**: app lưu đúng storage path `<user_i
 vào cột `image_url` và hiển thị ảnh qua **signed URL hạn 24 giờ**. Ảnh cũ dạng public URL
 vẫn đọc được vì client tự quy về path, nhưng app không ghi mới URL public.
 
-### 3b. Giữ Supabase hoạt động
+### 4b. Giữ Supabase hoạt động
 
 Supabase free tier tạm dừng project sau 7 ngày không có hoạt động. Bật workflow
 keep-alive và theo dõi hướng dẫn tại [docs/supabase-keepalive.md](docs/supabase-keepalive.md).
 
-### 4. Chạy ứng dụng
+### 5. Chạy ứng dụng
 ```bash
-flutter run
+flutter run -d chrome   # bản web
+flutter run             # Android/emulator
 ```
 
-### 5. Xuất APK
+### 6. Xuất APK (tùy chọn)
+
+Bản web là cách dùng mặc định; chỉ cần APK nếu muốn camera live và thông báo hệ thống.
 
 Cách 1 — GitHub Actions (khuyến nghị, không cần máy có Android SDK):
 mở tab **Actions** → workflow **Build APK** → **Run workflow**. Workflow chạy
@@ -285,8 +307,8 @@ flutter build apk --release
 ```
 File: `build/app/outputs/flutter-apk/app-release.apk`
 
-> Máy phát triển của dự án này chưa cài Android SDK/JDK nên `flutter build apk`
-> không chạy được tại chỗ; hãy dùng Cách 1.
+> Máy phát triển của dự án này chưa cài Android SDK/JDK nên APK được build qua
+> GitHub Actions (Cách 1); bản web không cần Android SDK.
 
 ---
 
@@ -313,8 +335,9 @@ File: `build/app/outputs/flutter-apk/app-release.apk`
 
 ```bash
 flutter analyze     # No issues found!
-flutter test        # 374 passed, 7 skip (test sinh icon + 6 test sinh ảnh demo,
+flutter test        # 451 passed, 10 skip (test sinh icon + test sinh ảnh demo,
                     # cần PIXKET_GEN_ICONS=1 / PIXKET_GEN_SHOTS=1)
+                    # CI web chạy thêm flutter test --platform chrome test/web
 ```
 
 - **Unit Tests**: model, formatter VND/ngày, `ThousandsSeparatorInputFormatter`,
@@ -372,7 +395,7 @@ Chi tiết bằng chứng và các bước sửa:
 ## ✅ Việc người dùng cần tự làm
 
 1. Chạy lại `supabase_setup.sql` (bucket private + unique index `budgets`).
-2. Thêm repository secret `SUPABASE_URL`, `SUPABASE_ANON_KEY` cho workflow keep-alive và build APK.
+2. Thêm repository secret `SUPABASE_URL`, `SUPABASE_ANON_KEY` cho workflow keep-alive, build APK và deploy web.
 3. Chạy workflow **Supabase keep-alive** một lần và xác nhận `HTTP 200`; đặt cron-job.org làm dự phòng.
 4. Bật Google provider trong Supabase nếu muốn đăng nhập Google.
 5. Giữ project Supabase có hoạt động hằng ngày để không bị pause lại sau 7 ngày.
