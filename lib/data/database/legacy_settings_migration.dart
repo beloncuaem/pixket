@@ -46,10 +46,12 @@ class LegacySettingsMigration {
     // catch nuốt và không set cờ — thành vòng lặp lỗi vô nghĩa vĩnh viễn.
     if (!_supportedPlatforms.contains(defaultTargetPlatform)) return;
 
-    final preferences = await SharedPreferences.getInstance();
-    if (preferences.getBool(flagKey) ?? false) return;
-
+    // Cả thân nằm trong try, kể cả SharedPreferences: một plugin hỏng (R8,
+    // keystore, DB cũ bị khoá) không được làm chết main() trước runApp.
     try {
+      final preferences = await SharedPreferences.getInstance();
+      if (preferences.getBool(flagKey) ?? false) return;
+
       final legacy = await _readLegacySettings();
       for (final key in settingKeys) {
         final value = legacy[key];

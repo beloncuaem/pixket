@@ -1,6 +1,10 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+// shared_preferences kéo platform interface theo; chỉ test này chạm tới nó.
+// ignore: depend_on_referenced_packages
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 import 'package:pixket/data/database/legacy_settings_migration.dart';
 
@@ -131,4 +135,34 @@ void main() {
     expect(preferences.getString('chart_spend_ramp'), 'false');
     expect(preferences.getBool(LegacySettingsMigration.flagKey), isTrue);
   });
+
+  test('không ném ra ngoài khi SharedPreferences hỏng — app vẫn phải mở', () async {
+    // Đúng lỗi R8 trên Android release: plugin shared_preferences ném
+    // NoSuchMethodError ngay lần đọc đầu. Migration nuốt lỗi, không chặn runApp.
+    final previous = SharedPreferencesStorePlatform.instance;
+    SharedPreferencesStorePlatform.instance = _ThrowingPreferencesStore();
+    addTearDown(() => SharedPreferencesStorePlatform.instance = previous);
+
+    await expectLater(
+      LegacySettingsMigration(readLegacySettings: _fullLegacyDb).run(),
+      completes,
+    );
+  });
+}
+
+/// Store giả lập plugin chết: mọi lần đọc đều ném.
+class _ThrowingPreferencesStore extends SharedPreferencesStorePlatform {
+  @override
+  Future<Map<String, Object>> getAll() async =>
+      throw PlatformException(code: 'broken');
+
+  @override
+  Future<bool> clear() async => false;
+
+  @override
+  Future<bool> remove(String key) async => false;
+
+  @override
+  Future<bool> setValue(String valueType, String key, Object value) async =>
+      false;
 }

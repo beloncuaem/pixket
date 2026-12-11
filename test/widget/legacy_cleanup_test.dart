@@ -100,8 +100,8 @@ void main() {
     test('pubspec và AppInfo cùng một phiên bản', () {
       final pubspec = File('pubspec.yaml').readAsStringSync();
       expect(pubspec, contains('version: ${AppInfo.version}+${AppInfo.build}'));
-      expect(AppInfo.version, '2.7.0');
-      expect(AppInfo.build, '10');
+      expect(AppInfo.version, '2.7.1');
+      expect(AppInfo.build, '11');
       expect(AppInfo.tagline, 'PIXEL JOURNAL');
     });
 
