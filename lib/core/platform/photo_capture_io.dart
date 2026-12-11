@@ -40,6 +40,12 @@ class CameraPluginPhotoCapture extends PhotoCapture {
   bool get canSwitchCamera => _cameras.length > 1;
 
   @override
+  bool get isFrontCamera =>
+      _cameras.isNotEmpty &&
+      _cameras[_selectedCameraIndex].lensDirection ==
+          CameraLensDirection.front;
+
+  @override
   bool get isTakingPicture => _controller?.value.isTakingPicture ?? false;
 
   @override

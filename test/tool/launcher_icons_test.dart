@@ -15,28 +15,50 @@ import 'package:pixket/widgets/pixel/pixel_logo.dart';
 /// Cỡ mipmap chuẩn của Android; tất cả đều chia hết cho lưới 24 nên mỗi cell
 /// là một số nguyên pixel và không phải resample. `brand` là icon 1024 cho tài
 /// liệu thương hiệu: lưới nội suy theo tỉ lệ nên cell lẻ chỉ làm nét mượt hơn.
-const _targets = <String, ({int px, String path})>{
+/// `safeZone` thu logo còn 80% cạnh (canh giữa) cho icon maskable/apple-touch
+/// để hệ điều hành không cắt mất viền logo.
+const _targets = <String, ({int px, String path, bool safeZone})>{
   'mdpi': (
     px: 48,
     path: 'android/app/src/main/res/mipmap-mdpi/ic_launcher.png',
+    safeZone: false,
   ),
   'hdpi': (
     px: 72,
     path: 'android/app/src/main/res/mipmap-hdpi/ic_launcher.png',
+    safeZone: false,
   ),
   'xhdpi': (
     px: 96,
     path: 'android/app/src/main/res/mipmap-xhdpi/ic_launcher.png',
+    safeZone: false,
   ),
   'xxhdpi': (
     px: 144,
     path: 'android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png',
+    safeZone: false,
   ),
   'xxxhdpi': (
     px: 192,
     path: 'android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png',
+    safeZone: false,
   ),
-  'brand': (px: 1024, path: 'docs/brand/pixket_icon_1024.png'),
+  'brand': (px: 1024, path: 'docs/brand/pixket_icon_1024.png', safeZone: false),
+  // Icon web/PWA: manifest, maskable, favicon và apple-touch-icon.
+  'web192': (px: 192, path: 'web/icons/Icon-192.png', safeZone: false),
+  'web512': (px: 512, path: 'web/icons/Icon-512.png', safeZone: false),
+  'webMask192': (
+    px: 192,
+    path: 'web/icons/Icon-maskable-192.png',
+    safeZone: true,
+  ),
+  'webMask512': (
+    px: 512,
+    path: 'web/icons/Icon-maskable-512.png',
+    safeZone: true,
+  ),
+  'webFavicon': (px: 64, path: 'web/favicon.png', safeZone: true),
+  'appleTouch': (px: 180, path: 'web/icons/Icon-180.png', safeZone: true),
 };
 
 void main() {
@@ -54,6 +76,8 @@ void main() {
 
       for (final entry in _targets.entries) {
         final px = entry.value.px;
+        final safeZone = entry.value.safeZone;
+        final logoPx = safeZone ? px * 0.8 : px.toDouble();
         final key = GlobalObjectKey(entry.key);
 
         await tester.pumpWidget(
@@ -71,7 +95,7 @@ void main() {
                   dimension: px.toDouble(),
                   child: ColoredBox(
                     color: palette.canvas,
-                    child: PixelLogo(size: px.toDouble()),
+                    child: Center(child: PixelLogo(size: logoPx)),
                   ),
                 ),
               ),

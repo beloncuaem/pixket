@@ -9,6 +9,7 @@ import '../../core/utils/amount_input_formatter.dart';
 import '../../core/utils/currency_formatter.dart';
 import '../../core/utils/expense_date_limits.dart';
 import '../../core/utils/icon_helper.dart';
+import '../../core/utils/square_image.dart';
 import '../../core/utils/storage_paths.dart';
 import '../../data/models/expense.dart';
 import '../../providers/category_provider.dart';
@@ -49,8 +50,14 @@ class _ExpenseFormSheetState extends ConsumerState<ExpenseFormSheet> {
   bool _isSaving = false;
   bool _didSave = false;
 
+  /// Draft mới sau khi người dùng bấm "LẬT ẢNH"; thay cho `widget.imagePath`
+  /// khi hiển thị và khi lưu.
+  String? _flippedDraftPath;
+  bool _isFlipping = false;
+
   bool get _isEditing => widget.expense != null;
-  String? get _sourceImagePath => widget.expense?.imagePath ?? widget.imagePath;
+  String? get _sourceImagePath =>
+      _flippedDraftPath ?? widget.expense?.imagePath ?? widget.imagePath;
 
   @override
   void initState() {
@@ -154,6 +161,30 @@ class _ExpenseFormSheetState extends ConsumerState<ExpenseFormSheet> {
     }
   }
 
+  /// Lật ảnh draft hiện tại rồi thay bằng draft mới. Camera web không kèm
+  /// thông tin thị kính nên đây là cách duy nhất để sửa ảnh bị soi gương.
+  Future<void> _flipImage() async {
+    final current = _sourceImagePath;
+    if (current == null || _isFlipping) return;
+    setState(() => _isFlipping = true);
+    try {
+      final bytes = await localDraftStore.readBytes(current);
+      final flipped = bytes == null ? null : flipHorizontallyBytes(bytes);
+      if (flipped == null || !mounted) return;
+      final newDraft = await localDraftStore.save(
+        flipped,
+        extension: 'jpg',
+        squared: isSquareImagePath(current),
+      );
+      // Xoá bản cũ ngay: draft mới thay thế hoàn toàn, và delete không ném.
+      await localDraftStore.delete(current);
+      if (!mounted) return;
+      setState(() => _flippedDraftPath = newDraft);
+    } finally {
+      if (mounted) setState(() => _isFlipping = false);
+    }
+  }
+
   /// Tâm nút lưu theo toạ độ global — nơi hiệu ứng sao lóe xuất hiện.
   Offset? _saveButtonCenter() {
     final box = _saveButtonKey.currentContext?.findRenderObject() as RenderBox?;
@@ -169,6 +200,11 @@ class _ExpenseFormSheetState extends ConsumerState<ExpenseFormSheet> {
         draftPath != null &&
         storagePathOf(draftPath) == null) {
       unawaited(localDraftStore.delete(draftPath));
+    }
+    // Draft đã lật thay thế draft gốc: chưa lưu thì dọn nốt bản mới nhất.
+    final flippedPath = _flippedDraftPath;
+    if (!_didSave && !_isEditing && flippedPath != null) {
+      unawaited(localDraftStore.delete(flippedPath));
     }
     _captionController.dispose();
     _amountController.dispose();
@@ -200,6 +236,22 @@ class _ExpenseFormSheetState extends ConsumerState<ExpenseFormSheet> {
               ),
             ),
           ),
+          // Chỉ với ảnh mới: ảnh đã lưu không đổi được. Cần thiết vì trên web
+          // không biết ảnh chụp từ camera trước hay sau để tự lật.
+          if (!_isEditing)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Center(
+                child: PixelButton(
+                  key: const Key('flipExpenseImageButton'),
+                  label: 'LẬT ẢNH',
+                  icon: 'refresh',
+                  variant: PixelButtonVariant.ghost,
+                  isLoading: _isFlipping,
+                  onPressed: _isFlipping ? null : _flipImage,
+                ),
+              ),
+            ),
           if (_isEditing)
             Padding(
               padding: const EdgeInsets.only(top: 8),

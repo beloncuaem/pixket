@@ -22,15 +22,42 @@
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <!-- black-translucent: nội dung tràn dưới status bar; app tự bù safe area
+       (lib/core/platform/web_safe_area_web.dart) thay vì để iOS chừa dải trống. -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Pixket">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="apple-touch-icon" href="icons/Icon-180.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
   <title>Pixket</title>
   <link rel="manifest" href="manifest.json">
+
+  <style>
+    html, body { margin: 0; padding: 0; background: #FFF6E3; }
+  </style>
+
+  <script>
+    // Flutter engine ghi đè <meta name="viewport"> bằng bản của nó (không có
+    // viewport-fit). iOS chỉ trả env(safe-area-inset-*) khi trang opt-in
+    // viewport-fit=cover, nên nối thêm cờ đó mỗi khi engine đặt lại thẻ.
+    (function () {
+      function ensureViewportFit() {
+        var meta = document.querySelector('meta[name="viewport"]');
+        if (meta && meta.content.indexOf('viewport-fit=cover') === -1) {
+          meta.content = meta.content + ', viewport-fit=cover';
+        }
+      }
+      new MutationObserver(ensureViewportFit).observe(document.head, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+      });
+      ensureViewportFit();
+    })();
+  </script>
 </head>
 <body>
   <!--

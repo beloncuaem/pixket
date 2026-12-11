@@ -18,7 +18,14 @@ bool isSquareImagePath(String? path) =>
 
 /// Cắt ô vuông giữa của [bytes] rồi mã hoá JPEG. Trả null khi không giải mã
 /// được (HEIC thô, tệp hỏng) để caller giữ nguyên ảnh gốc thay vì mất ảnh.
-Uint8List? cropToSquareBytes(Uint8List bytes) {
+///
+/// [mirrorHorizontally] lật ngang kết quả sau khi cắt: camera trước của plugin
+/// trả ảnh đã soi gương trong khi preview thì không, nên ảnh lưu phải được lật
+/// lại cho khớp những gì người dùng đã thấy.
+Uint8List? cropToSquareBytes(
+  Uint8List bytes, {
+  bool mirrorHorizontally = false,
+}) {
   final decoded = img.decodeImage(bytes);
   if (decoded == null) return null;
 
@@ -39,5 +46,19 @@ Uint8List? cropToSquareBytes(Uint8List bytes) {
       ? img.copyResize(cropped, width: squareImageSide, height: squareImageSide)
       : cropped;
 
-  return img.encodeJpg(scaled, quality: squareImageQuality);
+  // Lật sau khi cắt: ô vuông ở tâm nên lật-trước-rồi-cắt cũng cho cùng kết
+  // quả, mà lật ảnh đã thu nhỏ thì rẻ hơn.
+  final finalImage = mirrorHorizontally ? img.flipHorizontal(scaled) : scaled;
+
+  return img.encodeJpg(finalImage, quality: squareImageQuality);
+}
+
+/// Lật ngang một ảnh JPEG đã chuẩn hoá (dùng cho nút "LẬT ẢNH" thủ công khi
+/// không thể biết ảnh đến từ camera trước hay sau, ví dụ trên web).
+/// Trả null khi không giải mã được, giống [cropToSquareBytes].
+Uint8List? flipHorizontallyBytes(Uint8List bytes) {
+  final decoded = img.decodeImage(bytes);
+  if (decoded == null) return null;
+  final baked = img.bakeOrientation(decoded);
+  return img.encodeJpg(img.flipHorizontal(baked), quality: squareImageQuality);
 }

@@ -11,7 +11,10 @@ import 'square_image_core.dart';
 /// `img.bakeOrientation`), `OffscreenCanvas` cắt giữa, `convertToBlob` nén JPEG.
 /// Không chạy trên isolate nào cả vì đây là code native của browser — mà trên
 /// web `compute()` vốn chạy cùng thread, nên cách này mới không đơ UI.
-Future<Uint8List?> squareBytes(Uint8List source) async {
+Future<Uint8List?> squareBytes(
+  Uint8List source, {
+  bool mirrorHorizontally = false,
+}) async {
   web.ImageBitmap? opened;
   try {
     final blob = web.Blob(
@@ -37,6 +40,12 @@ Future<Uint8List?> squareBytes(Uint8List source) async {
     final context =
         canvas.getContext('2d') as web.OffscreenCanvasRenderingContext2D?;
     if (context == null) return null;
+    if (mirrorHorizontally) {
+      // Lật hệ trục vẽ thay vì lật pixel sau khi vẽ: cùng kết quả, không tốn
+      // thêm một lượt đọc/ghi canvas.
+      context.translate(canvasSide.toDouble(), 0);
+      context.scale(-1, 1);
+    }
     context.drawImage(
       bitmap,
       (bitmap.width - side) ~/ 2,

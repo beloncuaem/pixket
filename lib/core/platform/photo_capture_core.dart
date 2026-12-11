@@ -27,6 +27,11 @@ abstract class PhotoCapture {
   /// có bức ảnh nào được chụp.
   bool get isTakingPicture;
 
+  /// Camera trước đang mở. Ảnh chụp từ camera trước bị plugin soi gương sẵn
+  /// trên nhiều máy, nên màn hình dùng cờ này để lật ảnh về đúng chiều người
+  /// dùng đã thấy trong ống ngắm.
+  bool get isFrontCamera;
+
   /// Đổi sang camera khác; không có camera thứ hai thì vô sự.
   Future<void> useNextCamera();
 

@@ -8,6 +8,28 @@ import 'package:pixket/core/utils/square_image.dart';
 Uint8List jpeg(int width, int height) =>
     img.encodeJpg(img.Image(width: width, height: height), quality: 90);
 
+/// Nửa trái đỏ, nửa phải xanh: đủ bất đối xứng để test lật ngang nhìn ra.
+Uint8List halfRedHalfBlue(int width, int height) {
+  final image = img.Image(width: width, height: height);
+  img.fillRect(
+    image,
+    x1: 0,
+    y1: 0,
+    x2: width ~/ 2 - 1,
+    y2: height - 1,
+    color: img.ColorRgb8(255, 0, 0),
+  );
+  img.fillRect(
+    image,
+    x1: width ~/ 2,
+    y1: 0,
+    x2: width - 1,
+    y2: height - 1,
+    color: img.ColorRgb8(0, 0, 255),
+  );
+  return img.encodeJpg(image, quality: 100);
+}
+
 void main() {
   group('isSquareImagePath', () {
     test('nhận marker của ảnh đã vuông', () {
@@ -53,6 +75,49 @@ void main() {
 
     test('bytes không giải mã được trả null để caller giữ ảnh gốc', () {
       expect(cropToSquareBytes(Uint8List.fromList([1, 2, 3, 4])), isNull);
+    });
+
+    test('mirrorHorizontally lật ngang sau khi cắt (camera trước)', () {
+      final source = halfRedHalfBlue(400, 300);
+      final normal = img.decodeImage(cropToSquareBytes(source)!)!;
+      final mirrored = img.decodeImage(
+        cropToSquareBytes(source, mirrorHorizontally: true)!,
+      )!;
+
+      final mid = normal.height ~/ 2;
+      expect(normal.getPixel(20, mid).r > normal.getPixel(20, mid).b, isTrue);
+      expect(
+        normal.getPixel(normal.width - 20, mid).b >
+            normal.getPixel(normal.width - 20, mid).r,
+        isTrue,
+      );
+      // Bản lật: trái thành xanh, phải thành đỏ.
+      expect(
+        mirrored.getPixel(20, mid).b > mirrored.getPixel(20, mid).r,
+        isTrue,
+      );
+      expect(
+        mirrored.getPixel(mirrored.width - 20, mid).r >
+            mirrored.getPixel(mirrored.width - 20, mid).b,
+        isTrue,
+      );
+    });
+
+    test('flipHorizontallyBytes đảo trái phải và giữ nguyên kích thước', () {
+      final flipped = img.decodeImage(flipHorizontallyBytes(halfRedHalfBlue(400, 300))!)!;
+      expect(flipped.width, 400);
+      expect(flipped.height, 300);
+      final mid = flipped.height ~/ 2;
+      expect(flipped.getPixel(20, mid).b > flipped.getPixel(20, mid).r, isTrue);
+      expect(
+        flipped.getPixel(flipped.width - 20, mid).r >
+            flipped.getPixel(flipped.width - 20, mid).b,
+        isTrue,
+      );
+    });
+
+    test('flipHorizontallyBytes trả null cho bytes rác', () {
+      expect(flipHorizontallyBytes(Uint8List.fromList([1, 2, 3])), isNull);
     });
   });
 

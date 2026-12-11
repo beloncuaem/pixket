@@ -30,6 +30,11 @@ class WebPhotoCapture extends PhotoCapture {
   @override
   bool get canSwitchCamera => false;
 
+  /// Ảnh từ `<input capture>` không kèm thông tin thị kính; EXIF orientation
+  /// (nếu có) đã được `squareBytes` bake khi cắt vuông.
+  @override
+  bool get isFrontCamera => false;
+
   /// Không có ống ngắm đang chụp dở: ảnh nào cũng đi qua `pickImage`, và screen
   /// đã tự chặn nút bằng trạng thái "đang chụp" của nó.
   @override

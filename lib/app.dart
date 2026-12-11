@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/platform/receipt_cache.dart';
+import 'core/platform/web_safe_area.dart';
 import 'core/theme/app_theme.dart';
 import 'core/constants/app_strings.dart';
 import 'providers/budget_provider.dart';
@@ -55,6 +56,13 @@ class PixketApp extends ConsumerWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: themeMode,
+      // iOS PWA: Flutter web không biết safe area của trình duyệt; bơm inset
+      // thật vào MediaQuery để SafeArea toàn app tránh Dynamic Island và
+      // home indicator. Nền tảng khác nhận EdgeInsets.zero, không đổi gì.
+      builder: (context, child) => MediaQuery(
+        data: applyWebSafeArea(MediaQuery.of(context)),
+        child: child!,
+      ),
       home: const _AppHome(),
     );
   }

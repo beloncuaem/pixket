@@ -91,7 +91,10 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
     try {
       final bytes = await photoCapture.capture();
       if (bytes == null || !mounted) return;
-      final squared = await squareBytes(bytes);
+      final squared = await squareBytes(
+        bytes,
+        mirrorHorizontally: photoCapture.isFrontCamera,
+      );
       final draft = await localDraftStore.save(
         squared ?? bytes,
         extension: 'jpg',
@@ -482,12 +485,44 @@ class _CameraFeedPage extends StatelessWidget {
             Center(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: _FeedNoticeCard(
-                  glyph: 'filmStrip',
-                  title: 'Chọn ảnh từ thư viện',
-                  message: 'Pixket chưa mở được ống ngắm trong trình duyệt. Chụp bằng camera của hệ thống rồi chọn ảnh đó, hoặc chọn hóa đơn đã có sẵn.',
-                  actionLabel: 'MỞ THƯ VIỆN ẢNH',
-                  onAction: onPickFromGallery,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Bản web chưa có ống ngắm sống: nút + mở camera hệ thống
+                    // (<input capture>) nên màn hình vẫn là "camera trước
+                    // tiên" thay vì card thư viện như trước.
+                    Container(
+                      width: 220,
+                      height: 220,
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: palette.feedInk.withValues(alpha: 0.5),
+                          width: 3,
+                        ),
+                      ),
+                      child: Center(
+                        child: AppIcon(
+                          name: 'camera',
+                          size: 64,
+                          color: palette.feedMuted,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'CHẠM + ĐỂ MỞ CAMERA',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(color: palette.feedInk),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Hoặc chọn ảnh có sẵn trong thư viện.',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: palette.feedMuted),
+                    ),
+                  ],
                 ),
               ),
             ),

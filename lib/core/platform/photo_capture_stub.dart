@@ -28,6 +28,9 @@ class _UnsupportedPhotoCapture extends PhotoCapture {
   bool get canSwitchCamera => _fail();
 
   @override
+  bool get isFrontCamera => _fail();
+
+  @override
   bool get isTakingPicture => _fail();
 
   @override

@@ -3,10 +3,9 @@
     "short_name": "Pixket",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
+    "background_color": "#FFF6E3",
+    "theme_color": "#FFF6E3",
     "description": "Pixket — Nhật ký chi tiêu pixel",
-    "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
         {

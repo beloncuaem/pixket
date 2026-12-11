@@ -42,6 +42,9 @@ class _NoViewfinderCapture extends PhotoCapture {
   bool get canSwitchCamera => false;
 
   @override
+  bool get isFrontCamera => false;
+
+  @override
   bool get isTakingPicture => false;
 
   @override
@@ -291,6 +294,7 @@ void main() {
     expectFails(() => capture.errorMessage);
     expectFails(() => capture.supportsLiveViewfinder);
     expectFails(() => capture.canSwitchCamera);
+    expectFails(() => capture.isFrontCamera);
     expectFails(() => capture.isTakingPicture);
     expectFails(() => capture.useNextCamera());
     expectFails(() => capture.capture());
@@ -311,7 +315,7 @@ void main() {
       // Không được còn lại indicator "Đang mở camera…" — treo ở đó là lỗi Lượt 1
       // đo được trên trình duyệt khi browser chưa quyết quyền.
       expect(find.text('Đang mở camera…'), findsNothing);
-      expect(find.text('CHỌN ẢNH TỪ THƯ VIỆN'), findsWidgets);
+      expect(find.text('CHẠM + ĐỂ MỞ CAMERA'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       // Nút chụp trên web mở đường chọn ảnh chứ không bị vô hiệu hóa.

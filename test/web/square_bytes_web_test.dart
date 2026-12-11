@@ -35,4 +35,42 @@ void main() {
   test('web squareBytes trả null cho bytes rác', () async {
     expect(await squareBytes(Uint8List.fromList([1, 2, 3, 4])), isNull);
   });
+
+  test('web squareBytes lật ngang khi mirrorHorizontally (camera trước)', () async {
+    final source = img.encodeJpg(
+      () {
+        final image = img.Image(width: 400, height: 300);
+        img.fillRect(
+          image,
+          x1: 0,
+          y1: 0,
+          x2: 199,
+          y2: 299,
+          color: img.ColorRgb8(255, 0, 0),
+        );
+        img.fillRect(
+          image,
+          x1: 200,
+          y1: 0,
+          x2: 399,
+          y2: 299,
+          color: img.ColorRgb8(0, 0, 255),
+        );
+        return image;
+      }(),
+      quality: 100,
+    );
+
+    final normal = img.decodeImage((await squareBytes(source))!)!;
+    final mirrored = img.decodeImage(
+      (await squareBytes(source, mirrorHorizontally: true))!,
+    )!;
+
+    final mid = normal.height ~/ 2;
+    expect(normal.getPixel(20, mid).r > normal.getPixel(20, mid).b, isTrue);
+    expect(
+      mirrored.getPixel(20, mid).b > mirrored.getPixel(20, mid).r,
+      isTrue,
+    );
+  });
 }
